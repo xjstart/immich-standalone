@@ -1,0 +1,29 @@
+name: Sync Immich Upstream
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-immich-upstream
+
+jobs:
+  sync:
+    if: ${{ github.repository == 'xjstart/immich-standalone' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the upstream tracking branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: upstream-main
+          fetch-depth: 0
+
+      - name: Fast-forward upstream-main to Immich main
+        shell: bash
+        run: |
+          git fetch --no-tags https://github.com/immich-app/immich.git refs/heads/main
+          git merge-base --is-ancestor HEAD FETCH_HEAD
+          git push origin FETCH_HEAD:refs/heads/upstream-main

@@ -1,4 +1,4 @@
-name: Build Android APK Fork
+name: Build Android APK
 
 on:
   push:
@@ -30,7 +30,7 @@ concurrency:
 jobs:
   android-apk:
     name: Build Android APK
-    if: ${{ !github.event.deleted && (github.event_name == 'workflow_dispatch' || github.repository == 'xjstart/immich') }}
+    if: ${{ !github.event.deleted && (github.event_name == 'workflow_dispatch' || github.repository == 'xjstart/immich-standalone') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     defaults:
@@ -173,7 +173,7 @@ jobs:
           ALIAS: ${{ secrets.ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          REQUIRE_RELEASE_SIGNING: ${{ github.repository == 'xjstart/immich' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_release) }}
+          REQUIRE_RELEASE_SIGNING: ${{ github.repository == 'xjstart/immich-standalone' && github.ref == 'refs/heads/main' && (inputs.publish_release || (github.event_name == 'push' && vars.ANDROID_PUBLISH_RELEASE == 'true')) }}
         run: |
           if [[ -n "$KEY_JKS" ]]; then
             if [[ -z "$ALIAS" || -z "$ANDROID_KEY_PASSWORD" || -z "$ANDROID_STORE_PASSWORD" ]]; then
@@ -250,7 +250,7 @@ jobs:
   release:
     name: Publish Android APK prerelease
     needs: android-apk
-    if: ${{ github.repository == 'xjstart/immich' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_release) }}
+    if: ${{ github.repository == 'xjstart/immich-standalone' && github.ref == 'refs/heads/main' && (inputs.publish_release || (github.event_name == 'push' && vars.ANDROID_PUBLISH_RELEASE == 'true')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -273,7 +273,7 @@ jobs:
           sha256sum --check SHA256SUMS
           test -s app-release.apk
 
-          tag="fork-android-${GITHUB_RUN_NUMBER}"
+          tag="standalone-android-${GITHUB_RUN_NUMBER}"
           if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
             if [[ "$draft" == 'false' ]]; then
               echo "Release $tag is already published."
@@ -282,7 +282,7 @@ jobs:
           else
             gh release create "$tag" \
               --target "$GITHUB_SHA" \
-              --title "Fork Android APK #${GITHUB_RUN_NUMBER}" \
+              --title "Immich Android APK #${GITHUB_RUN_NUMBER}" \
               --notes "Built from ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}. [Workflow run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})." \
               --draft --prerelease --latest=false
           fi
