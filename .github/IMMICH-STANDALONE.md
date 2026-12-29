@@ -4,14 +4,20 @@
 
 ## 同步上游
 
-在 Actions 中从 `main` 运行 [Sync Immich Upstream](https://github.com/xjstart/immich-standalone/actions/workflows/sync-upstream.yml)。工作流只快进 `upstream-main`，保留 `main` 上的定制。准备合并时先比较 [main 与 upstream-main](https://github.com/xjstart/immich-standalone/compare/main...upstream-main)。
-
-本地也可以添加上游 remote。
+克隆本仓库后，添加上游 remote。已有关联的本地副本可跳过这一步。
 
 ```sh
 git remote add upstream https://github.com/immich-app/immich.git
-git fetch upstream main
 ```
+
+从官方 `main` 更新本仓库的 `upstream-main`。普通推送只允许快进。
+
+```sh
+git fetch upstream main
+git push origin FETCH_HEAD:refs/heads/upstream-main
+```
+
+准备把更新合入定制分支时，可以先比较 [main 与 upstream-main](https://github.com/xjstart/immich-standalone/compare/main...upstream-main)。
 
 ## Android 与 Docker
 
