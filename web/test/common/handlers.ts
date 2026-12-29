@@ -462,7 +462,7 @@ export const createHandlers = (data: MockData): Handlers => {
     searchPluginMethods: () => ({ json: data.pluginMethodList() }),
     searchPluginTemplates: () => ({ json: [] }),
 
-    playAssetVideo: () => ({ body: minimalMp4, contentType: 'video/mp4' }),
+    playAssetVideo: () => ({ body: minimalMp4, contentType: 'video/mp4', headers: { 'Accept-Ranges': 'bytes' } }),
     viewAsset: ({ params }) => media(params.id),
     downloadAsset: ({ params }) => media(params.id),
   };

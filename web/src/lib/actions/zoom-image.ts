@@ -23,11 +23,10 @@ export const zoomImageAction = (options?: { zoomTarget?: HTMLElement }) => (node
   const controller = new AbortController();
   const { signal } = controller;
 
-  node.addEventListener('pointerdown', () => assetViewerManager.cancelZoomAnimation(), { capture: true, signal });
-
   let pointerStart: { id: number; x: number; y: number } | undefined;
   let suppressNextClick = false;
   const trackDragStart = (event: PointerEvent) => {
+    assetViewerManager.cancelZoomAnimation();
     if (!event.isPrimary || event.button !== 0 || assetViewerManager.zoom <= 1) {
       pointerStart = undefined;
       return;
@@ -61,7 +60,7 @@ export const zoomImageAction = (options?: { zoomTarget?: HTMLElement }) => (node
     event.preventDefault();
     event.stopImmediatePropagation();
   };
-  node.addEventListener('pointerdown', trackDragStart, { capture: true, signal });
+  node.addEventListener('pointerdown', trackDragStart, { signal });
   node.addEventListener('pointermove', trackDragMove, { capture: true, signal });
   node.addEventListener('pointerup', trackDragEnd, { capture: true, signal });
   node.addEventListener('pointercancel', trackDragEnd, { capture: true, signal });

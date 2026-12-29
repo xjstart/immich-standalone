@@ -380,6 +380,14 @@
     assetViewerManager.animatedZoom(targetZoom);
   };
 
+  const isolateControlsFromZoom = (node: HTMLElement) => {
+    const controller = new AbortController();
+    for (const type of ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'dblclick']) {
+      node.addEventListener(type, (event) => event.stopPropagation(), { signal: controller.signal });
+    }
+    return () => controller.abort();
+  };
+
   const togglePlay = () => {
     if (!videoPlayer) {
       return;
@@ -535,7 +543,12 @@
         {/if}
 
         {#if extendedControls}
-          <media-settings-menu hidden anchor="auto" class="z-10 min-w-3xs rounded-xl border border-light-300 shadow-sm">
+          <media-settings-menu
+            {@attach isolateControlsFromZoom}
+            hidden
+            anchor="auto"
+            class="z-10 min-w-3xs rounded-xl border border-light-300 shadow-sm"
+          >
             <Icon slot="checked-indicator" icon={mdiCheck} class="m-2" />
             <media-settings-menu-item class="mx-1 rounded-lg p-1 ps-2">
               {$t('media_chrome.playback_rate')}
@@ -559,7 +572,10 @@
         {/if}
 
         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-black/80 mask-smoothstep-to-top"></div>
-        <div class="pointer-events-none relative z-10 flex h-32 w-full flex-col justify-end px-4">
+        <div
+          {@attach isolateControlsFromZoom}
+          class="pointer-events-none relative z-10 flex h-32 w-full flex-col justify-end px-4"
+        >
           <media-control-bar part="bottom" class="pointer-events-auto flex h-10 w-full gap-2">
             <media-play-button class="shrink-0 rounded-full p-2 outline-none">
               <Icon slot="play" icon={mdiPlay} />
@@ -567,7 +583,7 @@
             </media-play-button>
             <button
               type="button"
-              class="shrink-0 rounded-full border-0 bg-transparent p-2 text-white outline-none transition-colors hover:bg-light-100 hover:text-immich-dark"
+              class="hover:text-immich-dark shrink-0 rounded-full border-0 bg-transparent p-2 text-white transition-colors outline-none hover:bg-light-100"
               title={SEEK_FORWARD_LABEL}
               aria-label={SEEK_FORWARD_LABEL}
               onclick={() => seekBy(SEEK_STEP_SECONDS)}
