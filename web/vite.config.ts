@@ -103,10 +103,11 @@ const testing = (): Plugin => ({
 
 const isUnmockedMediaOrDownload = (message: string) => notFoundGetLine.test(stripVTControlCharacters(message));
 
+const serverUrl = new URL(process.env.IMMICH_SERVER_URL || 'http://immich-server:2283/');
 const upstream = {
-  target: process.env.IMMICH_SERVER_URL || 'http://immich-server:2283/',
+  target: serverUrl.href,
   secure: true,
-  changeOrigin: true,
+  changeOrigin: !['127.0.0.1', 'localhost', '[::1]', 'immich-server'].includes(serverUrl.hostname),
   logLevel: 'info',
   ws: true,
 };

@@ -1,6 +1,9 @@
 services:
   immich-app-base:
     image: busybox
+  immich-init:
+    environment:
+      PNPM_CONFIG_STORE_DIR: /usr/src/app/.pnpm-store
   immich-server:
     extends:
       service: immich-app-base
@@ -12,6 +15,7 @@ services:
     hostname: immich-dev
     environment:
       - IMMICH_SERVER_URL=http://127.0.0.1:2283/
+      - PNPM_CONFIG_STORE_DIR=/usr/src/app/.pnpm-store
     volumes:
       - ${UPLOAD_LOCATION:-upload-devcontainer-volume}${UPLOAD_LOCATION:+/photos}:/data
       - /etc/localtime:/etc/localtime:ro
@@ -22,6 +26,7 @@ services:
   immich-machine-learning:
     env_file: !reset []
   database:
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
     env_file: !reset []
     ports: !reset []
     environment: !override
@@ -30,8 +35,8 @@ services:
       POSTGRES_DB: ${DB_DATABASE_NAME-immich}
       POSTGRES_INITDB_ARGS: '--data-checksums'
       POSTGRES_HOST_AUTH_METHOD: md5
-    volumes:
-      - ${UPLOAD_LOCATION:-postgres-devcontainer-volume}${UPLOAD_LOCATION:+/postgres}:/var/lib/postgresql
+    volumes: !override
+      - ${UPLOAD_LOCATION:-postgres-devcontainer-volume}${UPLOAD_LOCATION:+/postgres}:/var/lib/postgresql/data
   redis:
     env_file: !reset []
 volumes:
